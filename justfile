@@ -38,6 +38,14 @@ omicron target="build":
 omicron-eval:
     time nix eval --raw .#omicron.build.drvPath
 
+# Time one builder on one project, such as `just bench ripgrep cargo-nix` (bench/README.md).
+bench *args:
+    nix run ./bench -- {{ args }}
+
+# Rewrite the benchmark projects' generated Cargo.nix files, all or the named ones.
+bench-generate *projects:
+    nix run ./bench#generate -- {{ projects }}
+
 # Build the book and print where it is.
 docs:
     nom build .#docs -o result-docs
