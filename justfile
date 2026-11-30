@@ -11,16 +11,16 @@ check *names:
     #!/usr/bin/env bash
     set -euo pipefail
     if [[ -z "{{ names }}" ]]; then
-        nix flake check
+        nom flake check
     else
         for name in {{ names }}; do
-            nix build --no-link -L ".#checks.{{ system }}.$name"
+            nom build --no-link -L ".#checks.{{ system }}.$name"
         done
     fi
 
 # The names of the flake checks, optionally only those containing a word.
 checks word="":
-    @nix eval --json .#checks.{{ system }} --apply builtins.attrNames | jq -r '.[]' | grep -F -- "{{ word }}"
+    @nom eval --json .#checks.{{ system }} --apply builtins.attrNames | jq -r '.[]' | grep -F -- "{{ word }}"
 
 # Regenerate every Cargo.nix in the repository. `just generate --check` only checks them.
 generate *args:
@@ -30,9 +30,17 @@ generate *args:
 update-targets:
     update-targets
 
+# Build omicron's `build`, `is-current` or `deterministic` (tests/omicron/README.md).
+omicron target="build":
+    nom build --no-link -L --keep-going .#omicron.{{ target }}
+
+# Time evaluating all of omicron, without building anything.
+omicron-eval:
+    time nom eval --raw .#omicron.build.drvPath
+
 # Build the book and print where it is.
 docs:
-    nix build .#docs -o result-docs
+    nom build .#docs -o result-docs
     @echo "result-docs/index.html"
 
 # Build the book and serve it at http://localhost:8080. Rerun after edits.

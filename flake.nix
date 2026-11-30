@@ -67,6 +67,23 @@
       docs = import ./docs {inherit pkgs;};
     });
 
+    # Omicron, a large real workspace, for testing at scale. Building it compiles
+    # thousands of derivations, so it is never one of the checks.
+    # tests/omicron/README.md has more.
+    legacyPackages = forAllSystems (pkgs: {
+      omicron = let
+        src = import ./tests/omicron/source.nix;
+        cargo = import ./tests/omicron/workspace.nix {inherit pkgs cargo-nix rust-overlay;};
+      in {
+        inherit cargo;
+        build = cargo.build {workspace = true;};
+        check = cargo.check {workspace = true;};
+        clippy = cargo.clippy { workspace = true; config = "${src}/clippy.toml"; };
+        is-current = cargo.cargoNixCheck;
+        deterministic = cargo.checkDeterministic {workspace = true;};
+      };
+    });
+
     checks = forAllSystems (
       pkgs: let
         tool = toolFor pkgs;
@@ -95,6 +112,7 @@
           pkgs.just
           pkgs.jq
           pkgs.miniserve
+          pkgs.nix-output-monitor
           (import ./nix/toolchain/target-table.nix {inherit pkgs;}).update-targets
 
           # Regenerates the Cargo.nix of the generator and of every test
