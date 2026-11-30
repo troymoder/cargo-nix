@@ -7,7 +7,8 @@
 - **The library** is the Nix code in `nix/`, exported as the flake's `lib`. It turns Cargo.nix into
   one derivation per rustc invocation.
 - **The helpers** are `cargo-nix-doctest` and `cargo-nix-nextest` in `cargo-nix/src/bin`. The
-  library runs them inside builds.
+  library runs them inside builds. `cargo-nix-diff`, also there, compares a checked-in Nix file with
+  a generated one by meaning, for the tests.
 - **The book** is `docs/`, built with `nix build .#docs`. Its API reference is generated from the
   doc comments in `nix/` and the option declarations in `nix/options`.
 - **The tests** are `tests/cases/<name>`, each a workspace and a `test.nix` with evaluation-time

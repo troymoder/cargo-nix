@@ -16,6 +16,7 @@
       fileset = lib.fileset.unions [
         ./Cargo.toml
         ./src
+        ./shared
       ];
     };
   };
@@ -27,4 +28,6 @@ in {
   tests = cargo.nextest {junit = true;};
 
   doc = cargo.doc {noDeps = true;};
+
+  is-current = cargo.cargoNixCheck;
 }

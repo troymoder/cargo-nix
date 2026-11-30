@@ -362,6 +362,19 @@ cargo-nix.mkWorkspace {
           bench = true;
         }
         {
+          name = "cargo-nix-diff";
+          kind = "bin";
+          crate_types = ["bin"];
+          src_path = "src/bin/cargo-nix-diff.rs";
+          edition = "2024";
+          required_features = [];
+          doctest = false;
+          test = true;
+          doc = true;
+          harness = true;
+          bench = true;
+        }
+        {
           name = "cargo-nix-doctest";
           kind = "bin";
           crate_types = ["bin"];
