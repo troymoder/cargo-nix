@@ -7,6 +7,7 @@ cargo-nix.mkWorkspace {
   inherit root;
   formatVersion = 1;
   resolver = "2";
+  profiles = {release = {lto = true;};};
   members = {ffi = "ffi-0.1.0";};
   packages = {
     "ffi-0.1.0" = {

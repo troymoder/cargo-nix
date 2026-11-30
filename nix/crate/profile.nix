@@ -108,6 +108,10 @@ in {
     settings,
     # True when the unit is linked into something that runs.
     linked,
+    # False where rustc refuses LTO: a crate type among the outputs that is
+    # not linked, such as `rlib` next to `cdylib`. Cargo's `can_lto` in
+    # core/compiler/lto.rs leaves those to the LTO of the final artifact.
+    canLto,
     # False where cargo ignores `panic`: tests, and the host side.
     canAbort,
   }: let
@@ -155,7 +159,7 @@ in {
       "-C"
       "rpath"
     ]
-    ++ optionals (linked && lto != false) [
+    ++ optionals (linked && canLto && lto != false) [
       "-C"
       "lto=${
         if lto == true

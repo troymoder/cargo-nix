@@ -412,6 +412,7 @@ in
           ++ profiles.flagsFor {
             settings = profile;
             linked = linkKind != "rlib" && kind != "custom-build";
+            canLto = lib.all (type: lib.elem type ["bin" "cdylib" "dylib" "staticlib"]) crateTypes;
             canAbort = canAbort && !test;
           }
           ++ toolchain.rustflags

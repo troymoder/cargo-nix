@@ -5,3 +5,7 @@ edition = "2021"
 
 [lib]
 crate-type = ["cdylib", "staticlib", "rlib"]
+
+# Rustc refuses LTO when an rlib is among the outputs, so cargo leaves it out.
+[profile.release]
+lto = true
