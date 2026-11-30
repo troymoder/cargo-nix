@@ -36,7 +36,7 @@ omicron target="build":
 
 # Time evaluating all of omicron, without building anything.
 omicron-eval:
-    time nom eval --raw .#omicron.build.drvPath
+    time nix eval --raw .#omicron.build.drvPath
 
 # Build the book and print where it is.
 docs:
