@@ -8,7 +8,7 @@ fn main() {
 
     std::fs::write(
         Path::new(&out_dir).join("generated.rs"),
-        format!("pub const TARGET: &str = {target:?};\npub const OS: &str = {os:?};\npub const LOUD: bool = {loud};\n"),
+        format!("pub const TARGET: &str = {target:?};\npub const OS: &str = {os:?};\npub const LOUD: bool = {loud};\npub const SOURCE: &str = file!();\n"),
     )
     .unwrap();
 

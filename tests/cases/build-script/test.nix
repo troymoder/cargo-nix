@@ -1,6 +1,7 @@
 # A build script's outputs: generated code, a cfg and an environment
 # variable, from what cargo tells the script.
 {
+  pkgs,
   lib,
   source,
   workspace,
@@ -45,6 +46,16 @@ in {
   };
 
   checks.split-sources = prints "${split.build {package = "probe";}}/bin/probe" "env from-build-script built true loud true os linux target x86_64-unknown-linux-gnu";
+
+  # The generated file's path in the binary leaves out the script's output.
+  checks.no-script-reference = let
+    crate = workspace.crates {package = "probe";};
+  in
+    pkgs.runCommand "no-script-reference" {disallowedReferences = [crate.buildScript];} ''
+      mkdir $out
+      cp ${workspace.build {package = "probe";}}/bin/probe $out/
+      grep -q out-dir/generated.rs $out/probe
+    '';
 
   checks.runs =
     prints "${workspace.build {package = "probe";}}/bin/probe"

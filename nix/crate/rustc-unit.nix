@@ -343,6 +343,7 @@ in
         else if clippy != null
         then "clippy-driver"
         else "rustc";
+      remapRustSrc = !isDoc;
       buildOutput = lib.optionalString (buildScript != null) "${buildScript}/output";
       dependencyBuildOutputs = map (crate: "${crate.buildScript}/output") (
         lib.filter (crate: crate.buildScript != null) found
@@ -381,6 +382,12 @@ in
               then "${src}/="
               else "${src}=${package.source.path}"
             )
+          ]
+          # Generated code a crate includes from its build script would hold the
+          # script's output, and everything that output references.
+          ++ optionals (buildScript != null) [
+            "--remap-path-prefix"
+            "${buildScript}/out-dir=out-dir"
           ]
           # Cargo hides the lints of crates outside the workspace the same way.
           ++ optionals (!isMember) [
@@ -455,6 +462,17 @@ in
 
         if [[ -n $buildOutput ]]; then
           readBuildOutput "$buildOutput" 1
+        fi
+
+        # With rust-src in the sysroot, rustc writes std's paths there into the
+        # output, which would hold on to the whole toolchain. Official builds
+        # name them /rustc/<commit>.
+        if [[ -n $remapRustSrc ]]; then
+          sysroot=$("$driver" --print sysroot)
+          if [[ -d $sysroot/lib/rustlib/src/rust ]]; then
+            commit=$("$sysroot/bin/rustc" -vV | sed -n 's/^commit-hash: //p')
+            rustcArgs+=(--remap-path-prefix "$sysroot/lib/rustlib/src/rust=/rustc/$commit")
+          fi
         fi
 
         # A bin name can contain a hyphen, which a shell variable cannot, so

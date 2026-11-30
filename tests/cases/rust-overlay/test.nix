@@ -16,7 +16,11 @@
       "wasm32-unknown-unknown"
     ];
     # llvm-profdata and llvm-cov for coverage, from the bundle's own LLVM.
-    extensions = ["llvm-tools"];
+    # rust-src puts std's source in the sysroot, where rustc finds it.
+    extensions = [
+      "llvm-tools"
+      "rust-src"
+    ];
   };
   load = toolchain:
     cargo-nix.fromCargoLock {
@@ -41,6 +45,11 @@ in {
   checks = {
     runs = prints "${native.build {package = "app";}}/bin/app" "42 x86_64-unknown-linux-gnu";
     tests = native.test {workspace = true;};
+    # std's paths in the binary are /rustc/<commit>, as in official builds.
+    no-toolchain-reference = pkgs.runCommand "no-toolchain-reference" {disallowedReferences = [rust];} ''
+      mkdir $out
+      cp ${native.build {package = "app";}}/bin/app $out/
+    '';
     # Without the component, the report says what to add.
     coverage-needs-llvm-tools = let
       plain = load {
