@@ -78,7 +78,10 @@
         inherit cargo;
         build = cargo.build {workspace = true;};
         check = cargo.check {workspace = true;};
-        clippy = cargo.clippy { workspace = true; config = "${src}/clippy.toml"; };
+        clippy = cargo.clippy {
+          workspace = true;
+          config = "${src}/clippy.toml";
+        };
         is-current = cargo.cargoNixCheck;
         deterministic = cargo.checkDeterministic {workspace = true;};
       };
@@ -93,6 +96,18 @@
           cargo-nix-clippy = tool.clippy;
           cargo-nix-tests = tool.tests;
           cargo-nix-doc = tool.doc;
+          cargo-nix-is-current = tool.is-current;
+
+          # nix/toolchain/targets.nix is what nixpkgs' rustc prints today, by
+          # meaning, so formatting does not count.
+          cfg-table-is-current = pkgs.runCommand "cfg-table-is-current" {nativeBuildInputs = [pkgs.nix];} ''
+            if ! ${tool.package.bins.cargo-nix-diff}/bin/cargo-nix-diff ${./nix/toolchain/targets.nix} ${(import ./nix/toolchain/target-table.nix {inherit pkgs;}).file}; then
+              echo "nix/toolchain/targets.nix is out of date. Run update-targets in the dev shell." >&2
+              exit 1
+            fi
+
+            touch $out
+          '';
         }
     );
 

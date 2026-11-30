@@ -223,21 +223,7 @@ in
         assert lib.assertMsg (clashing == []) "cargo-nix tests: two checks are named ${lib.head clashing}";
           all // case.checks
     ) (
-      {
-        # nix/toolchain/targets.nix is what nixpkgs' rustc prints today.
-        cfg-table-is-current = pkgs.runCommand "cfg-table-is-current" {} ''
-          if ! diff -u ${../nix/toolchain/targets.nix} ${(import ../nix/toolchain/target-table.nix {inherit pkgs;}).file} > /dev/null; then
-            echo "nix/toolchain/targets.nix is out of date. Run update-targets in the dev shell." >&2
-            exit 1
-          fi
-
-          touch $out
-        '';
-
-        # The generator's own Cargo.nix is current too.
-        cargo-nix-is-current = tool.cargoNixCheck;
-      }
-      // lib.mapAttrs' (check: lib.nameValuePair "cargo-nix-${check}") (
+      lib.mapAttrs' (check: lib.nameValuePair "cargo-nix-${check}") (
         oracleChecks ../cargo-nix
         tool
         [
